@@ -4,7 +4,7 @@
     import BCLOGO from "$lib/assets/bracketcounter.svg?component";
     import BCLOGO_LONG from "$lib/assets/bracketcounter_long.svg?component";
     import { formatRelativeTimeLong } from "$lib";
-    import { onMount } from "svelte";
+    import { flushSync, onMount } from "svelte";
     import type { PageData } from "./$types";
     import { flip } from "svelte/animate";
     import { cubicIn, cubicInOut, cubicOut } from "svelte/easing";
@@ -90,6 +90,20 @@
     // worst hack in the world ??
     /** false = least, true = most */
     let sort = $state(false);
+    /** flipped by the Black Hole: shows the order the other way round */
+    let reversed = $state(false);
+    const REVERSED_STORAGE_KEY = "bc-reversed";
+
+    function toggleReversed() {
+        reversed = !reversed;
+        try {
+            localStorage.setItem(REVERSED_STORAGE_KEY, String(reversed));
+        } catch {
+            // storage may be unavailable (private mode etc.)
+        }
+    }
+    /** true while the Black Hole is pulling the icons around (turns off the bar flip) */
+    let orbiting = $state(false);
     let countsReady = $state(false);
 
     type ViewMode = "grid" | "bar";
@@ -144,7 +158,7 @@
                 return { id, name, color, votes, percentage };
             })
             // .sort((a, b) => b.votes - a.votes)
-            .sort((a, b) => a.votes - b.votes)
+            .sort((a, b) => (reversed ? b.votes - a.votes : a.votes - b.votes))
     );
 
     // bars are scaled against the current leader so the longest bar fills the row
@@ -168,6 +182,7 @@
         try {
             const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
             if (savedView === "grid" || savedView === "bar") view = savedView;
+            reversed = localStorage.getItem(REVERSED_STORAGE_KEY) === "true";
         } catch {
             // ignore
         }
@@ -298,6 +313,8 @@
                 nickel.element.remove();
             }
             activeNickels.clear();
+
+            activeBlackHole?.cleanup();
         };
     });
 
@@ -570,13 +587,190 @@
         presses = 0;
     }
 
+    let activeBlackHole: { cleanup: () => void } | undefined;
+
+    const centerOf = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    };
+
+    /** Reverses the order, while the other icons get pulled into an orbit around the Black Hole */
+    async function blackHole(target: HTMLElement) {
+        activeBlackHole?.cleanup();
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            toggleReversed();
+            return;
+        }
+
+        const blackHoleCell = target.closest<HTMLElement>(".cell");
+        const cells = Array.from(document.querySelectorAll<HTMLElement>("main .cell")).filter(
+            (cell) => cell !== blackHoleCell
+        );
+        const tracks = Array.from(document.querySelectorAll<HTMLElement>("main .hbar-track"));
+        // the icons themselves (not the whole cell) spin, so the vote counts stay upright
+        const icons = cells.map((cell) => cell.querySelector<HTMLElement>("button") ?? cell);
+        if (!blackHoleCell) return;
+
+        let cancelled = false;
+        const tweens: { kill: () => void }[] = [];
+        const cleanup = () => {
+            cancelled = true;
+            for (const tween of tweens) tween.kill();
+            gsap.set([...cells, blackHoleCell], { clearProps: "transform,zIndex,position" });
+            gsap.set([target, ...icons], { clearProps: "transform" });
+            gsap.set(tracks, { clearProps: "opacity" });
+            orbiting = false;
+            if (activeBlackHole === animation) activeBlackHole = undefined;
+        };
+        const animation = { cleanup };
+        activeBlackHole = animation;
+
+        // the bars get swallowed one by one first, so they don't jump around when the order changes
+        if (tracks.length > 0) {
+            await new Promise<void>((resolve) => {
+                tweens.push(
+                    gsap.to(tracks, {
+                        opacity: 0,
+                        duration: 0.2,
+                        ease: "power1.in",
+                        stagger: { amount: 0.1 },
+                        onComplete: resolve
+                    })
+                );
+            });
+            if (cancelled) return;
+        }
+
+        // FLIP: measure where everything is, reverse, then measure where it ended up
+        const holeFrom = centerOf(target);
+        const from = cells.map(centerOf);
+
+        // flushSync (not tick) so the reorder and the FLIP offsets land in the same frame.
+        // with async mode on, tick() waits for the next frame, which paints the new order for a moment
+        flushSync(() => {
+            orbiting = true;
+            toggleReversed();
+        });
+
+        const holeTo = centerOf(target);
+        const to = cells.map(centerOf);
+
+        gsap.set(blackHoleCell, { position: "relative", zIndex: 20 });
+
+        const duration = 2.4 * 2;
+        const turns = 1;
+        const pull = 0.85;
+        // share of the duration used to offset each icon's start, so they don't move in lockstep
+        // const stagger = 0.35;
+        const stagger = 0.05;
+        const ease = gsap.parseEase("power2.inOut");
+        const TAU = Math.PI * 2;
+
+        const orbits = cells.map((cell, i) => {
+            const startX = from[i].x - holeFrom.x;
+            const startY = from[i].y - holeFrom.y;
+            const endX = to[i].x - holeTo.x;
+            const endY = to[i].y - holeTo.y;
+            const startAngle = Math.atan2(startY, startX);
+            const endAngle = Math.atan2(endY, endX);
+
+            return {
+                cell,
+                end: to[i],
+                startRadius: Math.hypot(startX, startY),
+                endRadius: Math.hypot(endX, endY),
+                startAngle,
+                // always spin the same way, plus a couple of extra laps
+                sweep: ((((endAngle - startAngle) % TAU) + TAU) % TAU) + TAU * turns,
+                // radius each icon gets sucked into around the hole at the halfway point
+                ringRadius: gsap.utils.random(110, 220),
+                setX: gsap.quickSetter(cell, "x", "px"),
+                setY: gsap.quickSetter(cell, "y", "px"),
+                setScale: gsap.quickSetter(cell, "scale"),
+                setRotation: gsap.quickSetter(icons[i], "rotation", "deg"),
+                delay: gsap.utils.random(0, stagger),
+                // whole number of turns so every icon lands upright
+                spin: 360 * Math.round(gsap.utils.random(2, 4)) * (Math.random() < 0.5 ? -1 : 1)
+            };
+        });
+
+        const setHoleX = gsap.quickSetter(blackHoleCell, "x", "px");
+        const setHoleY = gsap.quickSetter(blackHoleCell, "y", "px");
+
+        const render = (progress: number) => {
+            const holeEased = ease(progress);
+            setHoleX((holeTo.x - holeFrom.x) * (holeEased - 1));
+            setHoleY((holeTo.y - holeFrom.y) * (holeEased - 1));
+
+            for (const orbit of orbits) {
+                // each icon runs its own (shorter) orbit, starting after its delay
+                const local = gsap.utils.clamp(0, 1, (progress - orbit.delay) / (1 - stagger));
+                const eased = ease(local);
+                const squeeze = Math.sin(Math.PI * local);
+                // the hole's position along this icon's timeline, so it starts and lands exactly
+                const holeX = holeFrom.x + (holeTo.x - holeFrom.x) * eased;
+                const holeY = holeFrom.y + (holeTo.y - holeFrom.y) * eased;
+                const baseRadius =
+                    orbit.startRadius + (orbit.endRadius - orbit.startRadius) * eased;
+                const radius = baseRadius + (orbit.ringRadius - baseRadius) * pull * squeeze;
+                const angle = orbit.startAngle + orbit.sweep * eased;
+
+                orbit.setX(holeX + Math.cos(angle) * radius - orbit.end.x);
+                orbit.setY(holeY + Math.sin(angle) * radius - orbit.end.y);
+                orbit.setScale(1 - 0.4 * squeeze);
+                orbit.setRotation(orbit.spin * eased);
+            }
+        };
+
+        render(0);
+
+        const progress = { value: 0 };
+        tweens.push(
+            gsap.to(progress, {
+                value: 1,
+                duration,
+                ease: "none",
+                onUpdate: () => render(progress.value),
+                onComplete: () => {
+                    if (tracks.length === 0) cleanup();
+                }
+            }),
+            gsap.to(target, {
+                rotation: `+=${360 * (turns + 1)}`,
+                duration,
+                ease: "power2.inOut"
+            }),
+            gsap.to(target, {
+                keyframes: [
+                    { scale: 1.35, duration: duration / 2, ease: "power2.out" },
+                    { scale: 1, duration: duration / 2, ease: "power2.in" }
+                ]
+            })
+        );
+
+        if (tracks.length > 0) {
+            tweens.push(
+                gsap.to(tracks, {
+                    opacity: 1,
+                    duration: 0.3,
+                    delay: duration - 0.2,
+                    ease: "power1.out",
+                    stagger: { amount: 0.6 },
+                    onComplete: cleanup
+                })
+            );
+        }
+    }
+
     const animations: Partial<Record<string, (target: HTMLElement) => void>> = {
         Bomby: explode,
         "Yellow Face": shake,
         Bubble: disappearThenFadeIn,
         Naily: bounce,
         Puffball: rainbow,
-        Nickel: nickel
+        Nickel: nickel,
+        "Black Hole": blackHole
     };
 
     function handleContestantClick(name: string, event: MouseEvent) {
@@ -868,7 +1062,7 @@
     {:else}
         <div class={["flex flex-col gap-3 px-4", !countsReady && "invisible"]}>
             {#each sortedContestants as contestant (contestant.id)}
-                <div animate:flip={{ duration: 600, easing: cubicOut }}>
+                <div animate:flip={{ duration: orbiting ? 0 : 600, easing: cubicOut }}>
                     {@render bar(contestant)}
                 </div>
             {/each}

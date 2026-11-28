@@ -110,6 +110,7 @@
     src="$lib/assets/thanks.png?w=640;1280;1920;2560"
     sizes="100vw"
     alt=""
+    draggable="false"
 />
 <div class="background2"></div>
 <div class="container2 m-auto flex h-full flex-col">{@render children()}</div>
@@ -122,6 +123,11 @@
         height: 100dvh;
         object-fit: cover;
         object-position: center;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-user-drag: none;
+        -webkit-touch-callout: none;
     }
     .background2 {
         position: fixed;

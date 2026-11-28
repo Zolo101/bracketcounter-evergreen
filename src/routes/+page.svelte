@@ -91,6 +91,19 @@
     /** false = least, true = most */
     let sort = $state(false);
     let countsReady = $state(false);
+
+    type ViewMode = "grid" | "bar";
+    const VIEW_STORAGE_KEY = "bc-view";
+    let view = $state<ViewMode>("grid");
+
+    function setView(next: ViewMode) {
+        view = next;
+        try {
+            localStorage.setItem(VIEW_STORAGE_KEY, next);
+        } catch {
+            // storage may be unavailable (private mode etc.)
+        }
+    }
     // const barWidth: Record<any, { width: Tween<number>; votes: Tween<number> }> = {
     const barWidth: Record<any, { votes: Tween<number> }> = {};
 
@@ -134,6 +147,11 @@
             .sort((a, b) => a.votes - b.votes)
     );
 
+    // bars are scaled against the current leader so the longest bar fills the row
+    const maxVotes = $derived(
+        Math.max(0, ...sortedContestants.map((c) => barWidth[c.id]?.votes.current ?? 0))
+    );
+
     let navHeight = $state(0);
 
     let currentDate = $state(new Date());
@@ -147,6 +165,13 @@
     );
 
     onMount(() => {
+        try {
+            const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
+            if (savedView === "grid" || savedView === "bar") view = savedView;
+        } catch {
+            // ignore
+        }
+
         const interval = setInterval(() => {
             currentDate = new Date();
         }, 1000);
@@ -661,6 +686,46 @@
     <!-- {/if} -->
 {/snippet}
 
+{#snippet bar(contestant: Contestant)}
+    {@const image = Characters[`/src/lib/assets/icons/${contestant.name}.png`]?.default}
+    {@const sound = Sounds[`/src/lib/assets/sounds/${contestant.name}.ogg`]?.default}
+    {@const votes = barWidth[contestant.id].votes.current}
+    {@const width = maxVotes > 0 ? (votes / maxVotes) * 100 : 0}
+    {@const percentage = buffer.total > 0 ? (votes / buffer.total) * 100 : 0}
+    <div class="hbar-row flex items-center gap-3 max-sm:gap-2">
+        <div class="cell shrink-0" id={contestant.id}>
+            <button
+                type="button"
+                class="flex enabled:cursor-pointer disabled:cursor-default"
+                disabled={!sound && !animations[contestant.name]}
+                onclick={(event) => handleContestantClick(contestant.name, event)}
+            >
+                {#if image}
+                    <enhanced:img
+                        src={image}
+                        alt={contestant.name}
+                        class="contestant-icon size-14 scale-150 max-sm:size-11"
+                    />
+                {/if}
+                <span class="self-end text-[11px] opacity-60">{contestant.id.toUpperCase()}</span>
+            </button>
+        </div>
+        <div class="hbar-track flex h-11 min-w-0 grow items-center gap-3 max-sm:h-9 max-sm:gap-2">
+            <div
+                class="hbar-fill h-full shrink-0 drop-shadow-xl"
+                style="--fill: {width / 100}; background-color: {contestant.color};"
+            ></div>
+            <!-- <span class="truncate text-lg max-sm:text-sm">{contestant.name}</span> -->
+            <div class="shrink-0 leading-tight">
+                <div class="text-3xl font-bold tabular-nums text-shadow-sm max-sm:text-xl">
+                    {Math.floor(votes).toLocaleString()}
+                </div>
+                <!-- <div class="text-xs tabular-nums opacity-70">{percentage.toFixed(1)}%</div> -->
+            </div>
+        </div>
+    </div>
+{/snippet}
+
 <div class="mobile-logo sm:hidden">
     <BCLOGO_LONG />
 </div>
@@ -764,15 +829,51 @@
 </nav>
 <!-- <main class="mb-10 w-full grow" style="max-height: calc(100vh - {navHeight}px - 150px);"> -->
 <main class="mb-10 w-full grow">
-    <div class={["shabang", !countsReady && "invisible"]}>
-        {#each sortedContestants as contestant (contestant.id)}
-            <!-- <div animate:flip={{ easing: cubicOut }}> -->
-            <div>
-                <!-- {@render bar(contestant)} -->
-                {@render cell(contestant)}
-            </div>
-        {/each}
+    <!-- relative + z-10 keeps the toggle above the scaled-up grid icons that overflow upward -->
+    <div class="relative z-10 mb-4 flex justify-end px-4 max-lg:hidden max-sm:justify-center">
+        <div
+            class="view-toggle flex overflow-hidden ring-2 ring-secondary"
+            role="group"
+            aria-label="Layout"
+        >
+            <button
+                type="button"
+                class="toggle-btn"
+                class:active={view === "grid"}
+                aria-pressed={view === "grid"}
+                onclick={() => setView("grid")}
+            >
+                <span>GRID</span>
+            </button>
+            <button
+                type="button"
+                class="toggle-btn"
+                class:active={view === "bar"}
+                aria-pressed={view === "bar"}
+                onclick={() => setView("bar")}
+            >
+                <span>BARS</span>
+            </button>
+        </div>
     </div>
+    {#if view === "grid"}
+        <div class={["shabang", !countsReady && "invisible"]}>
+            {#each sortedContestants as contestant (contestant.id)}
+                <!-- <div animate:flip={{ easing: cubicOut }}> -->
+                <div>
+                    {@render cell(contestant)}
+                </div>
+            {/each}
+        </div>
+    {:else}
+        <div class={["flex flex-col gap-3 px-4", !countsReady && "invisible"]}>
+            {#each sortedContestants as contestant (contestant.id)}
+                <div animate:flip={{ duration: 600, easing: cubicOut }}>
+                    {@render bar(contestant)}
+                </div>
+            {/each}
+        </div>
+    {/if}
 </main>
 
 <style>
@@ -849,27 +950,52 @@
         corner-shape: superellipse(0);
     }
 
-    /* .toggle-btn {
+    /* same lean as the bars; the labels are skewed back so the text stays upright */
+    .view-toggle {
+        transform: skewX(-8deg);
+    }
+
+    .toggle-btn > span {
+        display: inline-block;
+        transform: skewX(8deg);
+    }
+
+    .toggle-btn {
         flex: 1;
-        padding: 8px 16px;
+        padding: 4px 14px;
         margin: 0;
-        background-color: var(--color-primary);
+        background-color: rgb(0 0 0 / 0.4);
         border: none;
         border-radius: 0;
-        color: var(--color-secondary);
+        color: white;
+        font-size: var(--text-sm);
         font-weight: var(--font-weight-bold);
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: background-color 0.2s ease;
 
         &:hover:not(.active) {
-            background-color: var(--color-primary);
+            background-color: rgb(255 255 255 / 0.1);
         }
 
         &.active {
             background-color: var(--color-secondary);
-            color: var(--color-primary);
         }
-    } */
+    }
+
+    .hbar-track {
+        /* space kept free at the end of the row so the leader's count still fits */
+        --label-room: 7rem;
+        @media (width < 40rem) {
+            --label-room: 5rem;
+        }
+    }
+
+    .hbar-fill {
+        width: calc((100% - var(--label-room)) * var(--fill));
+        min-width: 4px;
+        /* lean the bar like the contestant icons (flip the sign to lean the other way) */
+        transform: skewX(-8deg);
+    }
 
     /* .bar-container,
     .bar {

@@ -612,10 +612,18 @@
         const icons = cells.map((cell) => cell.querySelector<HTMLElement>("button") ?? cell);
         if (!blackHoleCell) return;
 
+        // scroll bar showing fix
+        const root = document.documentElement;
+        const wasScrollable = root.scrollHeight > root.clientHeight;
+        root.style.overflowX = "hidden";
+        if (!wasScrollable) root.style.overflowY = "hidden";
+
         let cancelled = false;
         const tweens: { kill: () => void }[] = [];
         const cleanup = () => {
             cancelled = true;
+            root.style.overflowX = "";
+            root.style.overflowY = "";
             for (const tween of tweens) tween.kill();
             gsap.set([...cells, blackHoleCell], { clearProps: "transform,zIndex,position" });
             gsap.set([target, ...icons], { clearProps: "transform" });

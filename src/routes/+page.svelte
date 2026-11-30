@@ -53,7 +53,7 @@
         timeline: ReturnType<typeof gsap.timeline>;
     }>();
 
-    const COUNTS_RECORD_ID = "7au82u6xmi9i72q";
+    const COUNTS_RECORD_ID = "nox302x95zk78s8";
     const ANNOUNCEMENT_RECORD_ID = "2nolnq03l7xinqo";
 
     function playContestantSound(name: string) {
@@ -790,7 +790,7 @@
 
     const padStart = (t: number) => t.toString().padStart(2, "0");
 
-    const DEADLINE_OFFSET_MS = -4 * 24 * 60 * 60 * 1000;
+    const DEADLINE_OFFSET_MS = 0;
     const remainingSeconds = $derived(
         Math.max(
             0,
@@ -948,7 +948,7 @@
                         number of votes will be eliminated.
                     </p>
                     <!-- (according to <em class="text-green-400">Two...</em>) -->
-                    <section
+                    <!-- <section
                         class="countdown font-vols text-center font-sans text-6xl tabular-nums max-xl:text-5xl max-lg:text-4xl max-sm:text-6xl"
                         class:countdown-expired={remainingSeconds === 0}
                     >
@@ -957,7 +957,7 @@
                         <span>{padStart(deadlineMinutes)}</span>
                         <span>:</span>
                         <span>{padStart(deadlineSeconds)}</span>
-                    </section>
+                    </section> -->
                 </div>
             </div>
         </div>

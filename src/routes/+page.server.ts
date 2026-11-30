@@ -6,6 +6,6 @@ export async function load() {
     const client = new Pocketbase("https://cdn.zelo.dev");
     const bc = client.collection<SocketMessageData>("bracketcounter");
 
-    const { buffer } = await bc.getOne("7au82u6xmi9i72q");
+    const { buffer } = await bc.getOne("nox302x95zk78s8");
     return { buffer };
 }

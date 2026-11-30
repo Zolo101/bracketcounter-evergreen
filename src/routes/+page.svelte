@@ -108,6 +108,8 @@
 
     type ViewMode = "grid" | "bar";
     const VIEW_STORAGE_KEY = "bc-view";
+
+    // TODO: cant change to bars unless i find a way to make it default to grid on mobile
     let view = $state<ViewMode>("grid");
 
     function setView(next: ViewMode) {
@@ -788,8 +790,12 @@
 
     const padStart = (t: number) => t.toString().padStart(2, "0");
 
+    const DEADLINE_OFFSET_MS = -4 * 24 * 60 * 60 * 1000;
     const remainingSeconds = $derived(
-        Math.max(0, Math.floor((buffer.status.deadline - currentDate.getTime()) / 1000))
+        Math.max(
+            0,
+            Math.floor((buffer.status.deadline + DEADLINE_OFFSET_MS - currentDate.getTime()) / 1000)
+        )
     );
     const deadlineHours = $derived(Math.floor(remainingSeconds / 3600));
     const deadlineMinutes = $derived(Math.floor((remainingSeconds % 3600) / 60));
@@ -798,16 +804,6 @@
 
 {#snippet info()}
     <div class="py-5">
-        <!-- <section
-            class="countdown text-center text-6xl max-xl:text-5xl max-lg:text-4xl max-sm:text-6xl"
-            class:countdown-expired={remainingSeconds === 0}
-        >
-            <span>{padStart(deadlineHours)}</span>
-            <span>:</span>
-            <span>{padStart(deadlineMinutes)}</span>
-            <span>:</span>
-            <span>{padStart(deadlineSeconds)}</span>
-        </section> -->
         <section class="max-sm:hidden">
             <span
                 ><abbr
@@ -949,9 +945,19 @@
                     </p>
                     <p>
                         The contestant with the <strong class="font-black">least</strong>
-                        votes will be eliminated.
+                        number of votes will be eliminated.
                     </p>
                     <!-- (according to <em class="text-green-400">Two...</em>) -->
+                    <section
+                        class="countdown font-vols text-center font-sans text-6xl tabular-nums max-xl:text-5xl max-lg:text-4xl max-sm:text-6xl"
+                        class:countdown-expired={remainingSeconds === 0}
+                    >
+                        <span>{padStart(deadlineHours)}</span>
+                        <span>:</span>
+                        <span>{padStart(deadlineMinutes)}</span>
+                        <span>:</span>
+                        <span>{padStart(deadlineSeconds)}</span>
+                    </section>
                 </div>
             </div>
         </div>
@@ -1018,7 +1024,7 @@
         {#if showBroadcast}
             <div class="flex items-center gap-2">
                 <aside
-                    class="broadcast rounded-r-full bg-blue-800 py-3 pr-6 pl-3 text-2xl font-bold wrap-normal"
+                    class="broadcast rounded-r-full bg-blue-800 py-3 pr-6 pl-3 text-2xl font-bold wrap-normal max-sm:text-lg"
                     role="status"
                     aria-live="polite"
                 >
@@ -1034,7 +1040,7 @@
     <!-- relative + z-10 keeps the toggle above the scaled-up grid icons that overflow upward -->
     <div class="relative z-10 mb-4 flex justify-end px-4 max-lg:hidden max-sm:justify-center">
         <div
-            class="view-toggle flex overflow-hidden ring-2 ring-secondary"
+            class="view-toggle flex overflow-hidden ring-2 ring-primary"
             role="group"
             aria-label="Layout"
         >
@@ -1180,7 +1186,7 @@
         }
 
         &.active {
-            background-color: var(--color-secondary);
+            background-color: var(--color-primary);
         }
     }
 

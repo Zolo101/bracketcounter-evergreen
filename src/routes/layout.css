@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 @theme {
-    --color-primary: #6075ee;
+    --color-primary: #193cb8;
     --color-secondary: #3b4996;
     --color-nav: #0c3e78;
 }

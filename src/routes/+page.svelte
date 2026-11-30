@@ -998,7 +998,7 @@
                     </span>
                     <br />
                 {/if}
-                {#if countsReady}
+                <!-- {#if countsReady}
                     <div
                         class={[
                             "mx-1 inline-block h-2 w-2 animate-ping rounded-full",
@@ -1018,7 +1018,7 @@
                             Updated {lastUpdated}
                         {/if}
                     </span>
-                {/if}
+                {/if} -->
             </div>
         </section>
         {#if showBroadcast}

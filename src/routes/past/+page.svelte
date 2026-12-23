@@ -13,6 +13,7 @@
     import BFDIETotalResults from "$lib/assets/results/bfdie_total.png";
 
     import TPOT25Results from "$lib/assets/results/tpot25.png";
+    import TPOT26Results from "$lib/assets/results/tpot26.png";
 </script>
 
 <main class="m-auto flex flex-col gap-2 text-2xl text-white">
@@ -34,6 +35,7 @@
     <h1>TPOT</h1>
     <p>Older episodes coming soon!</p>
     <p><a href={TPOT25Results}>TPOT25</a></p>
+    <p><a href={TPOT26Results}>TPOT26</a></p>
 </main>
 
 <style>

@@ -53,7 +53,7 @@
         timeline: ReturnType<typeof gsap.timeline>;
     }>();
 
-    const COUNTS_RECORD_ID = "nox302x95zk78s8";
+    const COUNTS_RECORD_ID = "cns2qunmxrquu83";
     const ANNOUNCEMENT_RECORD_ID = "2nolnq03l7xinqo";
 
     function playContestantSound(name: string) {
@@ -89,10 +89,10 @@
 
     // worst hack in the world ??
     /** false = least, true = most */
-    let sort = $state(false);
+    let sort = $state(true);
     /** flipped by the Black Hole: shows the order the other way round */
     let reversed = $state(false);
-    const REVERSED_STORAGE_KEY = "bc-reversed";
+    const REVERSED_STORAGE_KEY = "bc-reversed-v2";
 
     function toggleReversed() {
         reversed = !reversed;
@@ -160,7 +160,7 @@
                 return { id, name, color, votes, percentage };
             })
             // .sort((a, b) => b.votes - a.votes)
-            .sort((a, b) => (reversed ? b.votes - a.votes : a.votes - b.votes))
+            .sort((a, b) => (sort !== reversed ? b.votes - a.votes : a.votes - b.votes))
     );
 
     // bars are scaled against the current leader so the longest bar fills the row

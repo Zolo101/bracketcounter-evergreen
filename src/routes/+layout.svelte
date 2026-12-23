@@ -96,6 +96,7 @@
         defer
         src="https://analytics.zelo.dev/script.js"
         data-website-id="634d53b7-0a46-4caf-82a8-95db35ba1f6d"
+        data-performance="true"
     ></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />

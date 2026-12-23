@@ -62,20 +62,20 @@
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href={appIcon} />
-    <title>TPOT Vote Tracker - bracketcounter</title>
+    <title>BFDI Vote Tracker - bracketcounter</title>
     <meta
         name="description"
-        content="Live vote tracker for BFDI: The Power of Two (TPOT). See real-time elimination vote counts and rankings for rejoining contestants."
+        content="Live vote tracker for BFDI. See real-time elimination vote counts and rankings for rejoining contestants."
     />
     <meta
         name="keywords"
-        content="TPOT, Battle for Dream Island, The Power Of Two, bracketcounter, vote tracker, BFDI, BFDIE, elimination votes"
+        content="TPOT, IDFB, Battle for Dream Island, The Power Of Two, bracketcounter, vote tracker, BFDI, BFDIE, elimination votes"
     />
     <meta name="author" content="Zelo101" />
-    <meta property="og:title" content="TPOT Vote Tracker - bracketcounter" />
+    <meta property="og:title" content="TPBFDIOT Vote Tracker - bracketcounter" />
     <meta
         property="og:description"
-        content="Live vote tracker for BFDI: The Power of Two (TPOT). See real-time elimination vote counts and rankings for rejoining contestants."
+        content="Live vote tracker for BFDI. See real-time elimination vote counts and rankings for rejoining contestants."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={siteUrl} />
@@ -83,15 +83,15 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="800" />
     <meta property="og:image:height" content="600" />
-    <meta property="og:image:alt" content="TPOT Vote Tracker by bracketcounter" />
+    <meta property="og:image:alt" content="BFDI Vote Tracker by bracketcounter" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="TPOT Vote Tracker - bracketcounter" />
+    <meta name="twitter:title" content="BFDI Vote Tracker - bracketcounter" />
     <meta
         name="twitter:description"
-        content="Live vote tracker for BFDI: The Power of Two (TPOT). See real-time elimination vote counts and rankings for rejoining contestants."
+        content="Live vote tracker for BFDI. See real-time elimination vote counts and rankings for rejoining contestants."
     />
     <meta name="twitter:image" content={embedImageUrl} />
-    <meta name="twitter:image:alt" content="TPOT Vote Tracker by bracketcounter" />
+    <meta name="twitter:image:alt" content="BFDI Vote Tracker by bracketcounter" />
     <script
         defer
         src="https://analytics.zelo.dev/script.js"

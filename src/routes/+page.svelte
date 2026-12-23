@@ -938,14 +938,14 @@
                 </div>
                 <div>
                     <p>
-                        Unofficial vote counter for TPOT 26, based on <a
+                        Unofficial vote counter for IDFB 3, based on <a
                             target="_blank"
                             href="https://bfb.figgyc.uk/static/gate.html">figgyc's bracketcounter</a
                         >. <a href="/past">Past results</a>
                     </p>
                     <p>
-                        The contestant with the <strong class="font-black">least</strong>
-                        number of votes will be eliminated.
+                        The contestant with the <strong class="font-black">most</strong>
+                        number of votes will be freed from the LOL.
                     </p>
                     <!-- (according to <em class="text-green-400">Two...</em>) -->
                     <!-- <section
@@ -979,15 +979,15 @@
         <section class="vote-summary">
             <div class="total-votes font-bold max-lg:text-center">
                 <p class="total-votes-count text-2xl max-lg:text-4xl">
-                    {countsReady ? `${buffer.total.toLocaleString()}` : "Loading…"} Votes*
+                    {countsReady ? `${buffer.total.toLocaleString()}` : "Loading…"} Votes
                 </p>
 
-                <p class="text-sm font-bold text-blue-100 max-lg:text-base">
+                <!-- <p class="text-sm font-bold text-blue-100 max-lg:text-base">
                     *We cannot count the <a
                         target="_blank"
                         href="https://forms.gle/dN3poAkpY2g7pJG27">google form</a
                     > votes!!!
-                </p>
+                </p> -->
             </div>
 
             <div class="text-xs">

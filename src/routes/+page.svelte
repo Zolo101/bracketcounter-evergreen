@@ -85,6 +85,22 @@
     const bc = client.collection<SocketMessageData>("bracketcounter");
     const announcements = client.collection<AnnouncementRecord>("bracketcounter");
 
+    const recordUrl = (id: string) =>
+        `https://cdn.zelo.dev/api/collections/bracketcounter/records/${id}`;
+    // a plain fetch has no custom headers, so no CORS preflight, and it can reuse the preload
+    const getRecord = async <T,>(id: string): Promise<T> => {
+        const response = await fetch(recordUrl(id));
+        if (!response.ok) throw new Error(`Record ${id}: ${response.status}`);
+        return response.json();
+    };
+
+    /** lets the browser respond to taps and paint a frame before heavy work starts */
+    const nextPaint = () =>
+        new Promise<void>((resolve) => {
+            requestAnimationFrame(() => setTimeout(resolve));
+            setTimeout(resolve, 1000); // hidden tabs don't get animation frames
+        });
+
     // const barTweens = new Map<string, { from: number; to: number }>();
 
     // worst hack in the world ??
@@ -247,7 +263,13 @@
 
         const initialiseCounts = async () => {
             try {
-                const record = await bc.getOne(COUNTS_RECORD_ID);
+                const [record] = await Promise.all([
+                    getRecord<SocketMessageData>(COUNTS_RECORD_ID),
+                    Promise.race([announcementReady, new Promise((r) => setTimeout(r, 400))])
+                ]);
+                // the counts can arrive while the page is still starting up; without a gap
+                // between the two, a tap has to wait for both
+                await nextPaint();
                 if (!cancelled) {
                     updateBuffer(record.buffer, false);
                     countsReady = true;
@@ -269,10 +291,12 @@
 
         const initialiseAnnouncement = async () => {
             try {
-                const record = await announcements.getOne(ANNOUNCEMENT_RECORD_ID);
+                const record = await getRecord<AnnouncementRecord>(ANNOUNCEMENT_RECORD_ID);
                 if (!cancelled) handleAnnouncement(record);
             } catch (error) {
                 console.error("Failed to fetch the announcement", error);
+            } finally {
+                announcementSettled();
             }
 
             if (cancelled) return;
@@ -288,8 +312,10 @@
             if (cancelled) unsubscribeAnnouncement();
         };
 
-        void initialiseCounts();
+        let announcementSettled!: () => void;
+        const announcementReady = new Promise<void>((r) => (announcementSettled = r));
         void initialiseAnnouncement();
+        void initialiseCounts();
         void updateViewerCount();
         const viewerCountInterval = setInterval(() => void updateViewerCount(), 300_000);
 
@@ -590,6 +616,7 @@
     }
 
     let activeBlackHole: { cleanup: () => void } | undefined;
+    let blackHoleBusy = false;
 
     const centerOf = (element: Element) => {
         const rect = element.getBoundingClientRect();
@@ -598,10 +625,13 @@
 
     /** Reverses the order, while the other icons get pulled into an orbit around the Black Hole */
     async function blackHole(target: HTMLElement) {
-        activeBlackHole?.cleanup();
+        if (blackHoleBusy) return;
+        blackHoleBusy = true;
+        await nextPaint();
 
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             toggleReversed();
+            blackHoleBusy = false;
             return;
         }
 
@@ -612,7 +642,10 @@
         const tracks = Array.from(document.querySelectorAll<HTMLElement>("main .hbar-track"));
         // the icons themselves (not the whole cell) spin, so the vote counts stay upright
         const icons = cells.map((cell) => cell.querySelector<HTMLElement>("button") ?? cell);
-        if (!blackHoleCell) return;
+        if (!blackHoleCell) {
+            blackHoleBusy = false;
+            return;
+        }
 
         // scroll bar showing fix
         const root = document.documentElement;
@@ -624,6 +657,7 @@
         const tweens: { kill: () => void }[] = [];
         const cleanup = () => {
             cancelled = true;
+            blackHoleBusy = false;
             root.style.overflowX = "";
             root.style.overflowY = "";
             for (const tween of tweens) tween.kill();
@@ -801,6 +835,13 @@
     const deadlineMinutes = $derived(Math.floor((remainingSeconds % 3600) / 60));
     const deadlineSeconds = $derived(remainingSeconds % 60);
 </script>
+
+<svelte:head>
+    <link rel="preconnect" href="https://cdn.zelo.dev" crossorigin="anonymous" />
+    {#each [COUNTS_RECORD_ID, ANNOUNCEMENT_RECORD_ID] as id (id)}
+        <link rel="preload" as="fetch" crossorigin="anonymous" href={recordUrl(id)} />
+    {/each}
+</svelte:head>
 
 {#snippet info()}
     <div class="py-5">
@@ -991,14 +1032,15 @@
             </div>
 
             <div class="text-xs">
-                {#if visitors !== null}
-                    <span>
+                <p class="min-h-4">
+                    {#if visitors !== null}
                         {visitors.toLocaleString()}
                         {visitors === 1 ? "user" : "users"} watching on https://bc.zelo.dev
-                    </span>
-                    <br />
-                {/if}
-                {#if countsReady}
+                    {/if}
+                </p>
+                {#if !countsReady}
+                    <p class="min-h-4"></p>
+                {:else}
                     <div
                         class={[
                             "mx-1 inline-block h-2 w-2 animate-ping rounded-full",
@@ -1065,7 +1107,7 @@
         </div>
     </div>
     {#if view === "grid"}
-        <div class={["shabang", !countsReady && "invisible"]}>
+        <div class={["shabang", !countsReady && "invisible", orbiting && "orbiting"]}>
             {#each sortedContestants as contestant (contestant.id)}
                 <!-- <div animate:flip={{ easing: cubicOut }}> -->
                 <div>
@@ -1100,6 +1142,11 @@
         .countdown-expired {
             animation: none;
         }
+    }
+
+    /* re-drawing every shadow each frame is what makes the spin choppy on phones */
+    .orbiting :is(.bar-container, .bar) {
+        filter: none;
     }
 
     /* the whole shabang */

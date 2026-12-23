@@ -1,2 +1,5 @@
 /version.json
     Cache-Control: no-store, no-cache, must-revalidate
+
+/_app/immutable/*
+    Cache-Control: public, max-age=31536000, immutable

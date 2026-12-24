@@ -31,6 +31,11 @@
         }
     );
 
+    function contestantIcon(name: string) {
+        const filename = name === "Firey Jr" ? "Firey Jr_christmas" : name;
+        return Characters[`/src/lib/assets/icons/${filename}.png`]?.default;
+    }
+
     const Sounds: Record<string, { default: string }> = import.meta.glob(
         "$lib/assets/sounds/*.ogg",
         {
@@ -865,7 +870,7 @@
 {#snippet cell(contestant: Contestant)}
     {@const nameColor = "color-mix(in oklab, " + contestant.color + " 100%, white)"}
     {@const color = "color-mix(in oklab, " + contestant.color + " 100%, white)"}
-    {@const image = Characters[`/src/lib/assets/icons/${contestant.name}.png`]?.default}
+    {@const image = contestantIcon(contestant.name)}
     {@const sound = Sounds[`/src/lib/assets/sounds/${contestant.name}.ogg`]?.default}
     {@const votes = barWidth[contestant.id].votes.current}
     <!-- {#if votes > 0} -->
@@ -926,7 +931,7 @@
 {/snippet}
 
 {#snippet bar(contestant: Contestant)}
-    {@const image = Characters[`/src/lib/assets/icons/${contestant.name}.png`]?.default}
+    {@const image = contestantIcon(contestant.name)}
     {@const sound = Sounds[`/src/lib/assets/sounds/${contestant.name}.ogg`]?.default}
     {@const votes = barWidth[contestant.id].votes.current}
     {@const width = maxVotes > 0 ? (votes / maxVotes) * 100 : 0}

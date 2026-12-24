@@ -31,8 +31,13 @@
         }
     );
 
+    /** flipped by clicking Eggy. not saved on purpose, so it's back to normal after a refresh */
+    let eggyFlipped = $state(false);
+
     function contestantIcon(name: string) {
-        const filename = name === "Firey Jr" ? "Firey Jr_christmas" : name;
+        let filename = name;
+        if (name === "Firey Jr") filename = "Firey Jr_christmas";
+        if (name === "Eggy" && eggyFlipped) filename = "Eggy flip";
         return Characters[`/src/lib/assets/icons/${filename}.png`]?.default;
     }
 
@@ -43,6 +48,11 @@
             query: "?url"
         }
     );
+
+    function contestantSound(name: string) {
+        const filename = name === "Roboty" ? "merry christmas" : name;
+        return Sounds[`/src/lib/assets/sounds/${filename}.ogg`]?.default;
+    }
 
     let currentAudio: HTMLAudioElement | undefined;
     let playingContestants = $state<Record<string, number>>({});
@@ -62,7 +72,7 @@
     const ANNOUNCEMENT_RECORD_ID = "2nolnq03l7xinqo";
 
     function playContestantSound(name: string) {
-        const sound = Sounds[`/src/lib/assets/sounds/${name}.ogg`]?.default;
+        const sound = contestantSound(name);
         if (!sound) return;
 
         // currentAudio?.pause();
@@ -78,7 +88,9 @@
         };
 
         audio.onended = finish;
+        audio.onpause = finish;
         void audio.play().catch(finish);
+        return audio;
     }
 
     const { data }: { data: PageData } = $props();
@@ -348,6 +360,8 @@
             activeNickels.clear();
 
             activeBlackHole?.cleanup();
+            activeGlow?.cleanup();
+            void audioContext?.close();
         };
     });
 
@@ -812,19 +826,62 @@
         }
     }
 
-    const animations: Partial<Record<string, (target: HTMLElement) => void>> = {
+    let audioContext: AudioContext | undefined;
+    let activeGlow: { cleanup: () => void } | undefined;
+
+    /** For Roboty! Glow when the audio is making noise, so it blinks along with the beeps, like a visualiser innit */
+    function glow(target: HTMLElement, audio?: HTMLAudioElement) {
+        if (!audio) return;
+        // two morse messages on top of each other are just noise, so start over instead
+        activeGlow?.cleanup();
+
+        audioContext ??= new AudioContext();
+        void audioContext.resume();
+        const source = audioContext.createMediaElementSource(audio);
+        const analyser = audioContext.createAnalyser();
+        // ~10ms of audio, short enough to see the gaps between the beeps
+        analyser.fftSize = 512;
+        source.connect(analyser).connect(audioContext.destination);
+        const samples = new Float32Array(analyser.fftSize);
+
+        const update = () => {
+            analyser.getFloatTimeDomainData(samples);
+            const beeping = samples.some((sample) => Math.abs(sample) > 0.2);
+            target.classList.toggle("glowing", beeping);
+        };
+        const cleanup = () => {
+            gsap.ticker.remove(update);
+            audio.pause();
+            source.disconnect();
+            analyser.disconnect();
+            target.classList.remove("glowing");
+            if (activeGlow === animation) activeGlow = undefined;
+        };
+        const animation = { cleanup };
+        activeGlow = animation;
+
+        gsap.ticker.add(update);
+        audio.addEventListener("ended", cleanup);
+        audio.addEventListener("error", cleanup);
+    }
+
+    const animations: Partial<
+        Record<string, (target: HTMLElement, audio?: HTMLAudioElement) => void>
+    > = {
         Bomby: explode,
         "Yellow Face": shake,
         Bubble: disappearThenFadeIn,
         Naily: bounce,
         Puffball: rainbow,
         Nickel: nickel,
-        "Black Hole": blackHole
+        "Black Hole": blackHole,
+        Roboty: glow,
+        Eggy: () => (eggyFlipped = !eggyFlipped)
     };
 
     function handleContestantClick(name: string, event: MouseEvent) {
-        playContestantSound(name);
-        animations[name]?.(event.currentTarget as HTMLElement);
+        const audio = playContestantSound(name);
+        animations[name]?.(event.currentTarget as HTMLElement, audio);
     }
 
     const padStart = (t: number) => t.toString().padStart(2, "0");
@@ -871,7 +928,7 @@
     {@const nameColor = "color-mix(in oklab, " + contestant.color + " 100%, white)"}
     {@const color = "color-mix(in oklab, " + contestant.color + " 100%, white)"}
     {@const image = contestantIcon(contestant.name)}
-    {@const sound = Sounds[`/src/lib/assets/sounds/${contestant.name}.ogg`]?.default}
+    {@const sound = contestantSound(contestant.name)}
     {@const votes = barWidth[contestant.id].votes.current}
     <!-- {#if votes > 0} -->
     <div class="cell h-full w-full grow items-center" id={contestant.id}>
@@ -932,7 +989,7 @@
 
 {#snippet bar(contestant: Contestant)}
     {@const image = contestantIcon(contestant.name)}
-    {@const sound = Sounds[`/src/lib/assets/sounds/${contestant.name}.ogg`]?.default}
+    {@const sound = contestantSound(contestant.name)}
     {@const votes = barWidth[contestant.id].votes.current}
     {@const width = maxVotes > 0 ? (votes / maxVotes) * 100 : 0}
     {@const percentage = buffer.total > 0 ? (votes / buffer.total) * 100 : 0}
@@ -1275,6 +1332,10 @@
     .percentage {
         font-size: 2rem;
         line-height: 1;
+    }
+
+    :global(.glowing .contestant-icon) {
+        filter: brightness(1.6); /* drop-shadow(0 0 4px #fff391) drop-shadow(0 0 12px #c3fa70);*/
     }
 
     :global(.bomby-explosion) {

@@ -72,7 +72,7 @@
         content="TPOT, IDFB, Battle for Dream Island, The Power Of Two, bracketcounter, vote tracker, BFDI, BFDIE, elimination votes"
     />
     <meta name="author" content="Zelo101" />
-    <meta property="og:title" content="TPBFDIOT Vote Tracker - bracketcounter" />
+    <meta property="og:title" content="BFDI Vote Tracker - bracketcounter" />
     <meta
         property="og:description"
         content="Live vote tracker for BFDI. See real-time elimination vote counts and rankings for rejoining contestants."

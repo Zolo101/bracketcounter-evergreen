@@ -31,12 +31,11 @@
         }
     );
 
-    /** flipped by clicking Eggy. not saved on purpose, so it's back to normal after a refresh */
     let eggyFlipped = $state(false);
 
     function contestantIcon(name: string) {
         let filename = name;
-        if (name === "Firey Jr") filename = "Firey Jr_christmas";
+        // if (name === "Firey Jr") filename = "Firey Jr_christmas";
         if (name === "Eggy" && eggyFlipped) filename = "Eggy flip";
         return Characters[`/src/lib/assets/icons/${filename}.png`]?.default;
     }
@@ -50,7 +49,7 @@
     );
 
     function contestantSound(name: string) {
-        const filename = name === "Roboty" ? "merry christmas" : name;
+        const filename = name === "Roboty" ? "please vote for me" : name;
         return Sounds[`/src/lib/assets/sounds/${filename}.ogg`]?.default;
     }
 

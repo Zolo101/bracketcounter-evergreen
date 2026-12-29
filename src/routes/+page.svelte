@@ -1050,7 +1050,7 @@
                         number of votes will be freed from the LOL.
                     </p>
                     <!-- (according to <em class="text-green-400">Two...</em>) -->
-                    <!-- <section
+                    <section
                         class="countdown font-vols text-center font-sans text-6xl tabular-nums max-xl:text-5xl max-lg:text-4xl max-sm:text-6xl"
                         class:countdown-expired={remainingSeconds === 0}
                     >
@@ -1059,7 +1059,7 @@
                         <span>{padStart(deadlineMinutes)}</span>
                         <span>:</span>
                         <span>{padStart(deadlineSeconds)}</span>
-                    </section> -->
+                    </section>
                 </div>
             </div>
         </div>

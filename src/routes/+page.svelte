@@ -169,7 +169,7 @@
         name: string;
         color: string;
         votes: number;
-        percentage: number;
+        percentage?: number;
     };
 
     // sort contestants by vote count and calculate percentages

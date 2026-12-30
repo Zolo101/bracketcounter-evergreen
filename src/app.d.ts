@@ -1,5 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import "@poppanator/sveltekit-svg/dist/svg.d.ts";
+
 declare global {
     const __BUILD_VERSION__: string;
 
@@ -11,5 +13,3 @@ declare global {
         // interface Platform {}
     }
 }
-
-export {};

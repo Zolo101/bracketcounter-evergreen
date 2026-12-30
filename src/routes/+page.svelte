@@ -104,7 +104,7 @@
     const recordUrl = (id: string) =>
         `https://cdn.zelo.dev/api/collections/bracketcounter/records/${id}`;
     // a plain fetch has no custom headers, so no CORS preflight, and it can reuse the preload
-    const getRecord = async <T,>(id: string): Promise<T> => {
+    const getRecord = async <T>(id: string): Promise<T> => {
         const response = await fetch(recordUrl(id));
         if (!response.ok) throw new Error(`Record ${id}: ${response.status}`);
         return response.json();
@@ -907,12 +907,13 @@
 {#snippet info()}
     <div class="py-5">
         <section class="max-sm:hidden">
-            <span
-                ><abbr
+            <span>
+                <abbr
                     title="Reset everything and count from the beginning to catch any vote edits / deletions"
-                    >RECOUNTS</abbr
-                > EVERY</span
-            >
+                >
+                    RECOUNTS
+                </abbr> EVERY
+            </span>
             <span>{buffer.config.longRefreshTime / 3600} HOURS</span>
         </section>
         <section class="flex items-center gap-2 italic max-sm:hidden">
@@ -1042,8 +1043,10 @@
                     <p>
                         Unofficial vote counter for IDFB 3, based on <a
                             target="_blank"
-                            href="https://bfb.figgyc.uk/static/gate.html">figgyc's bracketcounter</a
-                        >. <a href="/past">Past results</a>
+                            href="https://bfb.figgyc.uk/static/gate.html"
+                        >
+                            figgyc's bracketcounter
+                        </a>. <a href="/past">Past results</a>
                     </p>
                     <p>
                         The contestant with the <strong class="font-black">most</strong>

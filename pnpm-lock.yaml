@@ -15,6 +15,9 @@ importers:
       '@poppanator/sveltekit-svg':
         specifier: ^7.0.1
         version: 7.0.1(svelte@5.63.0)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0))
+      '@rsvelte/cli':
+        specifier: ^0.14.2
+        version: 0.14.2
       '@sveltejs/adapter-netlify':
         specifier: ^7.1.2
         version: 7.1.2(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0)))
@@ -27,9 +30,6 @@ importers:
       '@sveltejs/kit':
         specifier: ^3.7.0
         version: 3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0))
-      '@sveltejs/ts-content-mapper':
-        specifier: ^0.2.2
-        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.4.0
         version: 7.4.0(svelte@5.63.0)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0))
@@ -39,21 +39,12 @@ importers:
       pocketbase:
         specifier: ^0.28.0
         version: 0.28.0
-      prettier:
-        specifier: ^3.9.6
-        version: 3.9.6
-      prettier-plugin-svelte:
-        specifier: ^4.1.1
-        version: 4.1.1(prettier@3.9.6)(svelte@5.63.0)
       prettier-plugin-tailwindcss:
         specifier: ^0.8.1
-        version: 0.8.1(prettier-plugin-svelte@4.1.1(prettier@3.9.6)(svelte@5.63.0))(prettier@3.9.6)
+        version: 0.8.1(prettier@3.9.6)
       svelte:
         specifier: ^5.63.0
         version: 5.63.0
-      svelte-check:
-        specifier: ^4.8.2
-        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
@@ -860,6 +851,43 @@ packages:
       rollup:
         optional: true
 
+  '@rsvelte/cli-darwin-arm64@0.14.2':
+    resolution: {integrity: sha512-9bJ24OfUTv+u6jjcNvnx1SrzputGB5m0U+y7QNQbaeWK+hykwjd6ZsGCQ63KlIsHx7smSb2USWeMmyIv26SIPQ==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@rsvelte/cli-darwin-x64@0.14.2':
+    resolution: {integrity: sha512-ZImspGpeYlkwJfwjp79vR09eDtJ1ZUNg8bNggj9pMvwqepvXaXf4o1qctd23QGkpgfXDhCInaCWD/e7YqYgt6g==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@rsvelte/cli-linux-arm64-gnu@0.14.2':
+    resolution: {integrity: sha512-T+rjyg9qSBNLpnT29qH/Ahg8doSHjuvZPh2xdo9NgAwRZmkVPg07uhisHsMiwL77CK7ygdMCa1U3e+WomCoP0A==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rsvelte/cli-linux-x64-gnu@0.14.2':
+    resolution: {integrity: sha512-XKozhGtl5dlkh4in6d65ftrIDZaWiuVOi+TV265znX3cvr3kBQQ5cIHI0bPzUr8zKLA9KeNIeD4b5W5nkTU8/g==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rsvelte/cli-win32-x64-msvc@0.14.2':
+    resolution: {integrity: sha512-WB6l9w0Z8fwtgoyBMXP2TrS9O3MWcIsErqxHGlVsEKhnihZcuIxaYKzzJZE9lUInb2thu5nJIfshn8RFhMqMkA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@rsvelte/cli@0.14.2':
+    resolution: {integrity: sha512-s8hxhq8xlWyytH7gCpxcTVNy9cFnXaa8IHG2o7I5++lH2rETjzDwMOIaGbLl6je5rX5sQcHTGP+AJ75GOQcZCg==}
+    engines: {node: '>=18'}
+    hasBin: true
+    peerDependencies:
+      tsrs: '>=7.1.0-beta.tsrs2 <7.2.0'
+    peerDependenciesMeta:
+      tsrs:
+        optional: true
+
   '@sindresorhus/is@7.2.0':
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
     engines: {node: '>=18'}
@@ -908,13 +936,6 @@ packages:
         optional: true
       typescript:
         optional: true
-
-  '@sveltejs/load-config@0.2.4':
-    resolution: {integrity: sha512-7DhNT+Yc8xTaWsMpTRokkpr1WBuI/LGK2EI+s5m2f/5YkfP2IhRP6e6fzf3Q5CeuwFmBD64rNWxPPVdtCpcybQ==}
-    engines: {node: '>= 18.0.0'}
-
-  '@sveltejs/ts-content-mapper@0.2.2':
-    resolution: {integrity: sha512-BgamNV0e1Pn+3sPRjkfsPCT0ny0YAYPcWJedRLt+bF0ZDw4G9vbvh1kVRxX2ILIcoc5yDAU74xlgXDr9/M3fbw==}
 
   '@sveltejs/vite-plugin-svelte@7.4.0':
     resolution: {integrity: sha512-axdrLTE4UTT2j7DNJpinwn/ltwKsnwCd+16Bpk1QDrECqbnijL9PBxe4yBduXldJ8PmToGsp1lne+7gFMI+O8g==}
@@ -1165,10 +1186,6 @@ packages:
   boolbase@1.0.0:
     resolution: {integrity: sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==}
 
-  chokidar@4.0.3:
-    resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
-    engines: {node: '>= 14.16.0'}
-
   commander@11.1.0:
     resolution: {integrity: sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ==}
     engines: {node: '>=16'}
@@ -1199,9 +1216,6 @@ packages:
   csso@5.0.5:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
-
-  dedent-js@1.0.1:
-    resolution: {integrity: sha512-OUepMozQULMLUmhxS95Vudo0jb0UchLimi3+pQ2plj61Fcy8axbP9hbiD4Sz6DPqn6XG3kfmziVfQ1rSys5AJQ==}
 
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
@@ -1456,10 +1470,6 @@ packages:
     resolution: {integrity: sha512-6nbxhZEcz/UET3Y1OnYPsrAUjUmuFoib3ynUqteRdn1YnDxsLg8cwgZJZCk9QmtOmGzXwzXzgE/d/C0dJAPtVw==}
     engines: {node: '>=22.0.0'}
 
-  mri@1.2.0:
-    resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
-    engines: {node: '>=4'}
-
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
     engines: {node: '>=10'}
@@ -1501,13 +1511,6 @@ packages:
   postcss@8.5.35:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
-
-  prettier-plugin-svelte@4.1.1:
-    resolution: {integrity: sha512-wXvbXMjSvb4C9ENWTHXyd+ihakKCsJ6rJhLP6/8HFNj4GkZr48jqL9PoKsl2sk7SyCZRTnJ7O2TTowUpOxP/KA==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      prettier: ^3.0.0
-      svelte: ^5.0.0
 
   prettier-plugin-tailwindcss@0.8.1:
     resolution: {integrity: sha512-iaFMYqDsE4ffdDkn5qup0j5f2aCEBFZrdrZnvu9QKTlWx/iGPeQ4HHu7b7fCPMxeo9nwQBiOAh2nSypdFYWJkw==}
@@ -1569,10 +1572,6 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
-  readdirp@4.1.2:
-    resolution: {integrity: sha512-GDhwkLfywWL2s6vEjyhri+eXmfH6j1L7JE27WhqLeYzoh/A3DBaYGEj2H/HFZCn/kMfim73FXxEJTw06WtxQwg==}
-    engines: {node: '>= 14.18.0'}
-
   rolldown@1.2.6:
     resolution: {integrity: sha512-vMM4q3aixf46GiF1Kok8jDPFsEpXgFWGjUHXNkNHNm+Y2adXAG2dbX91jkti3i0ZRsOlcmbuzAz1poObSHCmUA==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1583,16 +1582,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  sade@1.8.1:
-    resolution: {integrity: sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A==}
-    engines: {node: '>=6'}
-
   sax@1.6.1:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
-
-  scule@1.3.0:
-    resolution: {integrity: sha512-6FtHJEvt+pVMIB9IBY+IcCJ6Z5f1iQnytgyfKMhDKgmzYG+TeH/wx1y3l27rshSbLiSanrR9ffZDrEsmjlQF2g==}
 
   semver@7.8.5:
     resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
@@ -1632,20 +1624,6 @@ packages:
   supports-color@10.2.2:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
-
-  svelte-check@4.8.2:
-    resolution: {integrity: sha512-4r+Oc1KGMGNdlZxOADANFc53Mlqp0mMqo4JCpgAN512EQQ/5HeCZYJLKpFFOc+lBTkBWSJ/zTJ/PhdciMXM2ZQ==}
-    engines: {node: '>= 18.0.0'}
-    hasBin: true
-    peerDependencies:
-      svelte: ^4.0.0 || ^5.0.0
-      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
-
-  svelte2tsx@0.7.68:
-    resolution: {integrity: sha512-KY3LJvlReKo/IBvmT87C8NU67plFD/OX6BvQPCA5qbNjsEA7kvp0fe/fOSE4P9BKJSWK5zdGj2SNkyXigbmcpg==}
-    peerDependencies:
-      svelte: ^3.55 || ^4.0.0 || ^5.0.0
-      typescript: ^4.9.4 || ^5.0.0 || ^6.0.0 || ^7.1.0-0 || ^7.1.1-0
 
   svelte@5.63.0:
     resolution: {integrity: sha512-tCXMsu5zRW6DY8VEoHUhC+FQrrq9zNWW0/TijEaP4RJVYildSl2M5MwWtYyE+NPBS45/sI571jeT6OGDH5Ts5Q==}
@@ -1742,10 +1720,6 @@ packages:
     peerDependenciesMeta:
       vite:
         optional: true
-
-  vscode-jsonrpc@8.2.1:
-    resolution: {integrity: sha512-kdjOSJ2lLIn7r1rtrMbbNCHjyMPfRnowdKjBQ+mGq6NAW5QY2bEZC/khaC5OR8svbbjvLEaIXkOq45e2X9BIbQ==}
-    engines: {node: '>=14.0.0'}
 
   workerd@1.20260828.1:
     resolution: {integrity: sha512-pB9yvt0kkwZDAGZHmpY59r0o3hM0DzdW6BJERqwZOhunZ3ssOyDSgQxOQer2cSZW4YCFeOTIQYN1qwhK5wv/Cw==}
@@ -2267,6 +2241,29 @@ snapshots:
       estree-walker: 2.0.2
       picomatch: 4.0.7
 
+  '@rsvelte/cli-darwin-arm64@0.14.2':
+    optional: true
+
+  '@rsvelte/cli-darwin-x64@0.14.2':
+    optional: true
+
+  '@rsvelte/cli-linux-arm64-gnu@0.14.2':
+    optional: true
+
+  '@rsvelte/cli-linux-x64-gnu@0.14.2':
+    optional: true
+
+  '@rsvelte/cli-win32-x64-msvc@0.14.2':
+    optional: true
+
+  '@rsvelte/cli@0.14.2':
+    optionalDependencies:
+      '@rsvelte/cli-darwin-arm64': 0.14.2
+      '@rsvelte/cli-darwin-x64': 0.14.2
+      '@rsvelte/cli-linux-arm64-gnu': 0.14.2
+      '@rsvelte/cli-linux-x64-gnu': 0.14.2
+      '@rsvelte/cli-win32-x64-msvc': 0.14.2
+
   '@sindresorhus/is@7.2.0': {}
 
   '@speed-highlight/core@1.2.24': {}
@@ -2316,17 +2313,6 @@ snapshots:
       vite: 8.4.6(esbuild@0.28.1)(jiti@2.7.0)
     optionalDependencies:
       typescript: 7.1.2
-
-  '@sveltejs/load-config@0.2.4': {}
-
-  '@sveltejs/ts-content-mapper@0.2.2(svelte@5.63.0)(typescript@7.1.2)':
-    dependencies:
-      '@sveltejs/load-config': 0.2.4
-      svelte2tsx: 0.7.68(svelte@5.63.0)(typescript@7.1.2)
-      vscode-jsonrpc: 8.2.1
-    transitivePeerDependencies:
-      - svelte
-      - typescript
 
   '@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0))':
     dependencies:
@@ -2478,10 +2464,6 @@ snapshots:
 
   boolbase@1.0.0: {}
 
-  chokidar@4.0.3:
-    dependencies:
-      readdirp: 4.1.2
-
   commander@11.1.0: {}
 
   cookie@1.1.1: {}
@@ -2511,8 +2493,6 @@ snapshots:
   csso@5.0.5:
     dependencies:
       css-tree: 2.2.1
-
-  dedent-js@1.0.1: {}
 
   detect-libc@2.1.2: {}
 
@@ -2727,8 +2707,6 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  mri@1.2.0: {}
-
   mrmime@2.0.1: {}
 
   nanoid@3.3.20: {}
@@ -2758,20 +2736,11 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  prettier-plugin-svelte@4.1.1(prettier@3.9.6)(svelte@5.63.0):
+  prettier-plugin-tailwindcss@0.8.1(prettier@3.9.6):
     dependencies:
       prettier: 3.9.6
-      svelte: 5.63.0
-
-  prettier-plugin-tailwindcss@0.8.1(prettier-plugin-svelte@4.1.1(prettier@3.9.6)(svelte@5.63.0))(prettier@3.9.6):
-    dependencies:
-      prettier: 3.9.6
-    optionalDependencies:
-      prettier-plugin-svelte: 4.1.1(prettier@3.9.6)(svelte@5.63.0)
 
   prettier@3.9.6: {}
-
-  readdirp@4.1.2: {}
 
   rolldown@1.2.6:
     dependencies:
@@ -2816,13 +2785,7 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.6.0
       '@rolldown/binding-win32-x64-msvc': 1.6.0
 
-  sade@1.8.1:
-    dependencies:
-      mri: 1.2.0
-
   sax@1.6.1: {}
-
-  scule@1.3.0: {}
 
   semver@7.8.5: {}
 
@@ -2903,26 +2866,6 @@ snapshots:
   source-map-js@1.3.0: {}
 
   supports-color@10.2.2: {}
-
-  svelte-check@4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2):
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@sveltejs/load-config': 0.2.4
-      chokidar: 4.0.3
-      fdir: 6.5.0(picomatch@4.0.7)
-      picocolors: 1.1.1
-      sade: 1.8.1
-      svelte: 5.63.0
-      typescript: 7.1.2
-    transitivePeerDependencies:
-      - picomatch
-
-  svelte2tsx@0.7.68(svelte@5.63.0)(typescript@7.1.2):
-    dependencies:
-      dedent-js: 1.0.1
-      scule: 1.3.0
-      svelte: 5.63.0
-      typescript: 7.1.2
 
   svelte@5.63.0:
     dependencies:
@@ -3023,8 +2966,6 @@ snapshots:
   vitefu@1.1.3(vite@8.4.6(esbuild@0.28.1)(jiti@2.7.0)):
     optionalDependencies:
       vite: 8.4.6(esbuild@0.28.1)(jiti@2.7.0)
-
-  vscode-jsonrpc@8.2.1: {}
 
   workerd@1.20260828.1:
     optionalDependencies:

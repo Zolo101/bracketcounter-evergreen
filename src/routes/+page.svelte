@@ -1,26 +1,26 @@
 <script lang="ts">
-    import type { AnnouncementRecord, SocketMessageData } from "$lib/types";
+    import type { AnnouncementRecord, SocketMessageData } from "#lib/types.ts";
     import Pocketbase from "pocketbase";
-    import BCLOGO from "$lib/assets/bracketcounter.svg?component";
-    import BCLOGO_LONG from "$lib/assets/bracketcounter_long.svg?component";
-    import { formatRelativeTimeLong } from "$lib";
+    import BCLOGO from "#lib/assets/bracketcounter.svg?component";
+    import BCLOGO_LONG from "#lib/assets/bracketcounter_long.svg?component";
+    import { formatRelativeTimeLong } from "#lib";
     import { flushSync, onMount } from "svelte";
     import type { PageData } from "./$types";
     import { flip } from "svelte/animate";
     import { cubicIn, cubicInOut, cubicOut } from "svelte/easing";
     import { Tween } from "svelte/motion";
-    import QR from "$lib/assets/qr.png";
-    import announcer from "$lib/assets/message.webp";
-    import explosionSound from "$lib/assets/explosion.ogg";
-    import nickelPlush from "$lib/assets/misc/nickel_plush.webp";
-    import fiveNickelPlushies from "$lib/assets/misc/Nickel.ogg";
+    import QR from "#lib/assets/qr.png";
+    import announcer from "#lib/assets/message.webp";
+    import explosionSound from "#lib/assets/explosion.ogg";
+    import nickelPlush from "#lib/assets/misc/nickel_plush.webp";
+    import fiveNickelPlushies from "#lib/assets/misc/Nickel.ogg";
     import { gsap } from "gsap";
     import { Physics2DPlugin } from "gsap/Physics2DPlugin";
 
     gsap.registerPlugin(Physics2DPlugin);
 
     const Characters: Record<string, { default: string }> = import.meta.glob(
-        "$lib/assets/icons/*.png",
+        "#lib/assets/icons/*.png",
         {
             eager: true, // assuming we're using all the images right away
             query: {
@@ -41,7 +41,7 @@
     }
 
     const Sounds: Record<string, { default: string }> = import.meta.glob(
-        "$lib/assets/sounds/*.ogg",
+        "#lib/assets/sounds/*.ogg",
         {
             eager: true,
             query: "?url"
@@ -1322,7 +1322,7 @@
         width: 96px;
         height: 120px;
         container-type: inline-size;
-        /* background-image: url("$lib/assets/dots_alpha.png"); */
+        /* background-image: url("#lib/assets/dots_alpha.png"); */
         background-size: 32px;
         font-size: 2rem;
         /* transition: width 2s ease-in-out; */

@@ -1,19 +1,19 @@
 <script lang="ts">
     import type { PageProps } from "./$types";
 
-    import BFDIE1Results from "$lib/assets/results/bfdie1.png";
-    import BFDIE2Results from "$lib/assets/results/bfdie2.png";
-    import BFDIE3Results from "$lib/assets/results/bfdie3.png";
-    import BFDIE4Results from "$lib/assets/results/bfdie4.png";
-    import BFDIE5Results from "$lib/assets/results/bfdie5.png";
-    import BFDIE6Results from "$lib/assets/results/bfdie6.png";
-    import BFDIE7Results from "$lib/assets/results/bfdie7.png";
-    import BFDIE8Results from "$lib/assets/results/bfdie8.png";
-    import BFDIE9Results from "$lib/assets/results/bfdie9.png";
-    import BFDIETotalResults from "$lib/assets/results/bfdie_total.png";
+    import BFDIE1Results from "#lib/assets/results/bfdie1.png";
+    import BFDIE2Results from "#lib/assets/results/bfdie2.png";
+    import BFDIE3Results from "#lib/assets/results/bfdie3.png";
+    import BFDIE4Results from "#lib/assets/results/bfdie4.png";
+    import BFDIE5Results from "#lib/assets/results/bfdie5.png";
+    import BFDIE6Results from "#lib/assets/results/bfdie6.png";
+    import BFDIE7Results from "#lib/assets/results/bfdie7.png";
+    import BFDIE8Results from "#lib/assets/results/bfdie8.png";
+    import BFDIE9Results from "#lib/assets/results/bfdie9.png";
+    import BFDIETotalResults from "#lib/assets/results/bfdie_total.png";
 
-    import TPOT25Results from "$lib/assets/results/tpot25.png";
-    import TPOT26Results from "$lib/assets/results/tpot26.png";
+    import TPOT25Results from "#lib/assets/results/tpot25.png";
+    import TPOT26Results from "#lib/assets/results/tpot26.png";
 </script>
 
 <main class="m-auto flex flex-col gap-2 text-2xl text-white">

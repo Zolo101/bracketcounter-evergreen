@@ -2,8 +2,8 @@
     import "./layout.css";
 
     import { onMount } from "svelte";
-    import embedImage from "$lib/assets/embed.png";
-    import appIcon from "$lib/assets/app.png";
+    import embedImage from "#lib/assets/embed.png";
+    import appIcon from "#lib/assets/app.png";
 
     const siteUrl = "https://bc.zelo.dev/";
     const embedImageUrl = new URL(embedImage, siteUrl).href;
@@ -108,7 +108,7 @@
 <enhanced:img
     class="background"
     fetchpriority="high"
-    src="$lib/assets/thanks.png?w=640;1280;1920;2560"
+    src="#lib/assets/thanks.png?w=640;1280;1920;2560"
     sizes="100vw"
     alt=""
     draggable="false"

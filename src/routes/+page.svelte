@@ -67,7 +67,7 @@
         timeline: ReturnType<typeof gsap.timeline>;
     }>();
 
-    const COUNTS_RECORD_ID = "cns2qunmxrquu83";
+    const COUNTS_RECORD_ID = "d6k04g6o6uvo3ij";
     const ANNOUNCEMENT_RECORD_ID = "2nolnq03l7xinqo";
 
     function playContestantSound(name: string) {
@@ -104,7 +104,7 @@
     const recordUrl = (id: string) =>
         `https://cdn.zelo.dev/api/collections/bracketcounter/records/${id}`;
     // a plain fetch has no custom headers, so no CORS preflight, and it can reuse the preload
-    const getRecord = async <T>(id: string): Promise<T> => {
+    const getRecord = async <T,>(id: string): Promise<T> => {
         const response = await fetch(recordUrl(id));
         if (!response.ok) throw new Error(`Record ${id}: ${response.status}`);
         return response.json();
@@ -907,14 +907,14 @@
 {#snippet info()}
     <div class="py-5">
         <section class="max-sm:hidden">
-            <span>
+            <!-- <span>
                 <abbr
                     title="Reset everything and count from the beginning to catch any vote edits / deletions"
                 >
                     RECOUNTS
                 </abbr> EVERY
             </span>
-            <span>{buffer.config.longRefreshTime / 3600} HOURS</span>
+            <span>{buffer.config.longRefreshTime / 3600} HOURS</span> -->
         </section>
         <section class="flex items-center gap-2 italic max-sm:hidden">
             <span class="font-normal">View the counts live on <strong>bc.zelo.dev</strong></span>
@@ -1053,7 +1053,7 @@
                         number of votes will be freed from the LOL.
                     </p>
                     <!-- (according to <em class="text-green-400">Two...</em>) -->
-                    <section
+                    <!-- <section
                         class="countdown font-vols text-center font-sans text-6xl tabular-nums max-xl:text-5xl max-lg:text-4xl max-sm:text-6xl"
                         class:countdown-expired={remainingSeconds === 0}
                     >
@@ -1062,7 +1062,7 @@
                         <span>{padStart(deadlineMinutes)}</span>
                         <span>:</span>
                         <span>{padStart(deadlineSeconds)}</span>
-                    </section>
+                    </section> -->
                 </div>
             </div>
         </div>
@@ -1102,7 +1102,7 @@
                         {visitors === 1 ? "user" : "users"} watching on https://bc.zelo.dev
                     {/if}
                 </p>
-                {#if !countsReady}
+                <!-- {#if !countsReady}
                     <p class="min-h-4"></p>
                 {:else}
                     <div
@@ -1124,7 +1124,7 @@
                             Updated {lastUpdated}
                         {/if}
                     </span>
-                {/if}
+                {/if} -->
             </div>
         </section>
         {#if showBroadcast}
